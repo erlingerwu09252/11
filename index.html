@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大字版多车重量价值计算器</title>
+    <style>
+        /* 整体增大字体尺寸 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 20px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .container:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 36px;
+            position: relative;
+        }
+        
+        h1:after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            margin: 15px auto;
+            border-radius: 3px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 24px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            flex: 2;
+        }
+        
+        .btn-reset {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            flex: 1;
+        }
+        
+        .btn-fullscreen {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            flex: 1;
+        }
+        
+        .btn-next {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            flex: 1;
+        }
+        
+        button {
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 35px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 6px solid #3498db;
+        }
+        
+        .timestamp {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 24px;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .highlight {
+            color: #e74c3c;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        
+        .car-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 10px;
+            font-size: 22px;
+        }
+        
+        .car-info-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2980b9;
+        }
+        
+        .car-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .car-info-label {
+            font-weight: 500;
+        }
+        
+        .car-info-value {
+            font-weight: 600;
+        }
+        
+        .summary {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .summary-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 24px;
+            border-bottom: 2px dashed #d6e4f0;
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .summary-label {
+            font-weight: 600;
+        }
+        
+        .summary-value {
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        
+        .car-counter {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e8f4f8;
+            border-radius: 10px;
+            color: #2980b9;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .timestamp {
+                font-size: 24px;
+            }
+            
+            button {
+                width: 100%;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>大字版多车重量价值计算器</h1>
+        
+        <div class="form-group">
+            <input type="number" id="heavy" placeholder="重车重量 (公斤)" step="0.001" min="0" autofocus>
+        </div>
+        
+        <div class="form-group">
+            <input type="number" id="light" placeholder="空车重量 (公斤)" step="0.001" min="0">
+        </div>
+        
+        <div class="form-group">
+            <input type="number" id="price" placeholder="单价 (元/斤)" step="0.001" min="0">
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-calculate" id="calculateBtn">计算</button>
+            <button class="btn-next" id="nextBtn">下一车 (F2)</button>
+            <button class="btn-reset" id="resetBtn">归零 (F1)</button>
+            <button class="btn-fullscreen" id="fullscreenBtn">全屏模式</button>
+        </div>
+        
+        <div class="car-counter" id="carCounter">已输入: 0车</div>
+        
+        <div class="result" id="result" style="display: none;">
+            <div class="timestamp" id="timestamp"></div>
+            
+            <div id="carsContainer"></div>
+            
+            <div class="summary">
+                <div class="summary-title">结算汇总</div>
+                <div class="summary-item">
+                    <span class="summary-label">总车数:</span>
+                    <span class="summary-value" id="summary-count">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">总净重:</span>
+                    <span class="summary-value" id="summary-net">0</span> 公斤
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">总市斤:</span>
+                    <span class="summary-value" id="summary-jin">0</span> 斤
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">总金额:</span>
+                    <span class="summary-value highlight" id="summary-total">0</span> 元
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储多车数据
+        let cars = [];
+        let currentCarIndex = 0;
+        
+        // 格式化数字显示，不带小数部分时省略小数
+        function formatNumber(num) {
+            if (Number.isInteger(num)) {
+                return num.toString();
+            }
+            return num.toFixed(3).replace(/\.?0+$/, "");
+        }
+        
+        // 更新车辆计数显示
+        function updateCarCounter() {
+            document.getElementById('carCounter').textContent = `已输入: ${cars.length}车`;
+        }
+        
+        // 添加新车数据
+        function addCar(heavy, light, price) {
+            const netWeight = heavy - light;
+            const jin = netWeight * 2;
+            const total = jin * price;
+            
+            cars.push({
+                heavy,
+                light,
+                price,
+                netWeight,
+                jin,
+                total
+            });
+            
+            updateCarCounter();
+        }
+        
+        // 清空当前输入框
+        function clearInputs() {
+            document.getElementById('heavy').value = '';
+            document.getElementById('light').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('heavy').focus();
+        }
+        
+        // 显示多车结算结果
+        function showMultiCarResult() {
+            if (cars.length === 0) {
+                alert("请至少输入一车数据！");
+                return;
+            }
+            
+            // 计算汇总数据
+            let totalNetWeight = 0;
+            let totalJin = 0;
+            let totalAmount = 0;
+            
+            cars.forEach(car => {
+                totalNetWeight += car.netWeight;
+                totalJin += car.jin;
+                totalAmount += car.total;
+            });
+            
+            // 获取当前时间
+            const now = new Date();
+            const timestamp = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).replace(/\//g, '-');
+            
+            // 显示时间
+            document.getElementById('timestamp').textContent = timestamp;
+            
+            // 显示每车信息
+            const carsContainer = document.getElementById('carsContainer');
+            carsContainer.innerHTML = '';
+            
+            cars.forEach((car, index) => {
+                const carInfo = document.createElement('div');
+                carInfo.className = 'car-info';
+                carInfo.innerHTML = `
+                    <div class="car-info-title">车辆 ${index + 1}</div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">重车:</span>
+                        <span class="car-info-value">${formatNumber(car.heavy)} 公斤</span>
+                    </div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">空车:</span>
+                        <span class="car-info-value">${formatNumber(car.light)} 公斤</span>
+                    </div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">净重:</span>
+                        <span class="car-info-value">${formatNumber(car.netWeight)} 公斤</span>
+                    </div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">市斤:</span>
+                        <span class="car-info-value">${formatNumber(car.jin)} 斤</span>
+                    </div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">单价:</span>
+                        <span class="car-info-value">${formatNumber(car.price)} 元/斤</span>
+                    </div>
+                    <div class="car-info-item">
+                        <span class="car-info-label">金额:</span>
+                        <span class="car-info-value">${car.total.toFixed(2)} 元</span>
+                    </div>
+                `;
+                carsContainer.appendChild(carInfo);
+            });
+            
+            // 显示汇总数据
+            document.getElementById('summary-count').textContent = cars.length;
+            document.getElementById('summary-net').textContent = formatNumber(totalNetWeight);
+            document.getElementById('summary-jin').textContent = formatNumber(totalJin);
+            document.getElementById('summary-total').textContent = totalAmount.toFixed(2);
+            
+            // 显示结果区域
+            document.getElementById('result').style.display = 'block';
+            
+            // 滚动到结果区域
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // 重置所有数据
+        function resetAll() {
+            cars = [];
+            clearInputs();
+            document.getElementById('result').style.display = 'none';
+            updateCarCounter();
+        }
+        
+        // 事件绑定
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置焦点到重车输入框
+            document.getElementById('heavy').focus();
+            
+            // 绑定按钮点击事件
+            document.getElementById('calculateBtn').addEventListener('click', function() {
+                showMultiCarResult();
+            });
+            
+            document.getElementById('nextBtn').addEventListener('click', function() {
+                // 获取输入值
+                const heavy = parseFloat(document.getElementById('heavy').value);
+                const light = parseFloat(document.getElementById('light').value);
+                const price = parseFloat(document.getElementById('price').value);
+                
+                // 验证输入
+                if (isNaN(heavy) || isNaN(light) || isNaN(price)) {
+                    alert("请输入有效的数值！");
+                    return;
+                }
+                
+                if (heavy <= light) {
+                    alert("重车必须大于空车！");
+                    return;
+                }
+                
+                // 添加新车数据
+                addCar(heavy, light, price);
+                
+                // 清空输入框
+                clearInputs();
+            });
+            
+            document.getElementById('resetBtn').addEventListener('click', resetAll);
+            
+            document.getElementById('fullscreenBtn').addEventListener('click', function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.error(`全屏请求错误: ${err.message}`);
+                    });
+                    this.textContent = "退出全屏";
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                        this.textContent = "全屏模式";
+                    }
+                }
+            });
+            
+            // 绑定输入框回车键事件
+            document.getElementById('heavy').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('light').focus();
+                }
+            });
+            
+            document.getElementById('light').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('price').focus();
+                }
+            });
+            
+            document.getElementById('price').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('nextBtn').click();
+                }
+            });
+            
+            // 绑定快捷键
+            document.addEventListener('keydown', function(e) {
+                // F1键 (112) - 归零
+                if (e.key === 'F1' || e.keyCode === 112) {
+                    e.preventDefault();
+                    resetAll();
+                }
+                
+                // F2键 (113) - 下一车
+                if (e.key === 'F2' || e.keyCode === 113) {
+                    e.preventDefault();
+                    document.getElementById('nextBtn').click();
+                }
+                
+                // Enter键 - 计算汇总
+                if (e.key === 'Enter' && cars.length > 0) {
+                    e.preventDefault();
+                    document.getElementById('calculateBtn').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
